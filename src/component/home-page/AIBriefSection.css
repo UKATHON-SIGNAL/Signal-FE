@@ -188,6 +188,14 @@
 	line-height: 1;
 }
 
+.ai-brief__error {
+	flex: 1 0 100%;
+	margin: 2px 0 0;
+	color: #ff9faa;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
 @media (max-width: 1200px) {
 	.ai-brief {
 		padding-bottom: 28px;

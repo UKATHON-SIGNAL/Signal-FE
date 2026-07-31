@@ -1,69 +1,177 @@
 import './HomeMain.css';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Aside from '../element/Aside';
 import Header from '../element/Header';
 import AIBriefSection from './AIBriefSection';
 import StaticsCard from '../element/StaticsCard';
 import InfoCard from '../element/InfoCard';
 import QuickTask from './QuickTask';
+import { getHomeSummary } from '../../api/homeApi';
+import { CARD_SORT, CARD_STATUS, getCards, getRecommendedCards } from '../../api/cardsApi';
+import { getApiErrorMessage } from '../../api/httpClient';
 
 const STATICS_ORDER = ['purchasedResearch', 'savedCard', 'postedCard', 'weeklyResult'];
 
-const RECOMMENDED_CARDS = [
-	{
-		categoryLabel: '산업·기업',
-		title: 'HBM4 경쟁 구도와 수혜 기업 분석',
-		providerLabel: 'Insight Pro',
-		purchaseCountLabel: '50명 구매',
-		timeLabel: '2시간 전',
-		priceValue: '₩29,000',
-	},
-	{
-		categoryLabel: '거시·경제',
-		title: '미국 금리 사이클 전환과 자산 배분 전략',
-		providerLabel: 'Macro Lab',
-		purchaseCountLabel: '130명 구매',
-		timeLabel: '4시간 전',
-		priceValue: '₩24,000',
-	},
-	{
-		categoryLabel: '테크·AI',
-		title: 'AI 에이전트 시장 규모 전망과 핵심 플레이어',
-		providerLabel: 'Tech Horizon',
-		purchaseCountLabel: '26명 구매',
-		timeLabel: '6시간 전',
-		priceValue: '₩22,000',
-	},
-	{
-		categoryLabel: '소비자 트렌드',
-		title: 'Z세대 소비 패턴 변화와 브랜드 기회 요인',
-		providerLabel: 'Trend Lab',
-		purchaseCountLabel: '14명 구매',
-		timeLabel: '어제',
-		priceValue: '₩16,000',
-	},
-	{
-		categoryLabel: '산업·기업',
-		title: '전기차 배터리 원가 구조와 수익성 민감도 분석',
-		providerLabel: 'Battery Insight',
-		purchaseCountLabel: '50명 구매',
-		timeLabel: '어제',
-		priceValue: '₩20,000',
-	},
-	{
-		categoryLabel: '거시·경제',
-		title: '원/달러 환율 전망과 수출 기업 영향 분석',
-		providerLabel: 'FX Research',
-		purchaseCountLabel: '70명 구매',
-		timeLabel: '2일 전',
-		priceValue: '₩18,000',
-	},
-];
-
 const QUICK_TASK_ORDER = ['infoCardIssue', 'aiReportView', 'marketExplore'];
+const RECOMMENDED_LIMIT = 6;
+const INITIAL_HOME_SUMMARY = {
+	purchasedCount: 0,
+	lastPurchasedAt: '',
+	savedCount: 0,
+	interestTopicCount: 0,
+	publishedCount: 0,
+	inReviewCount: 0,
+	resultsConfirmedThisWeek: 0,
+};
+
+function formatDateToDots(value) {
+	const date = value instanceof Date ? value : new Date(value);
+
+	if (Number.isNaN(date.getTime())) {
+		return '';
+	}
+
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}.${month}.${day}`;
+}
 
 function HomeMain() {
+	const location = useLocation();
 	const navigate = useNavigate();
+	const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+	const userId = searchParams.get('userId') || searchParams.get('viewerId');
+	const [homeSummary, setHomeSummary] = useState(INITIAL_HOME_SUMMARY);
+	const [homeSummaryError, setHomeSummaryError] = useState('');
+	const [recommendedCards, setRecommendedCards] = useState([]);
+	const [isLoadingRecommendedCards, setIsLoadingRecommendedCards] = useState(true);
+	const [recommendedCardsError, setRecommendedCardsError] = useState('');
+
+	useEffect(() => {
+		if (!userId) {
+			setHomeSummary(INITIAL_HOME_SUMMARY);
+			setHomeSummaryError('');
+			return undefined;
+		}
+
+		const controller = new AbortController();
+
+		async function fetchHomeSummary() {
+			setHomeSummaryError('');
+
+			try {
+				const response = await getHomeSummary(userId, {
+					signal: controller.signal,
+				});
+
+				setHomeSummary({
+					purchasedCount: Number(response?.purchasedCount) || 0,
+					lastPurchasedAt: response?.lastPurchasedAt || '',
+					savedCount: Number(response?.savedCount) || 0,
+					interestTopicCount: Number(response?.interestTopicCount) || 0,
+					publishedCount: Number(response?.publishedCount) || 0,
+					inReviewCount: Number(response?.inReviewCount) || 0,
+					resultsConfirmedThisWeek: Number(response?.resultsConfirmedThisWeek) || 0,
+				});
+			} catch (error) {
+				if (controller.signal.aborted) {
+					return;
+				}
+
+				setHomeSummary(INITIAL_HOME_SUMMARY);
+				setHomeSummaryError(getApiErrorMessage(error));
+			}
+		}
+
+		fetchHomeSummary();
+
+		return () => {
+			controller.abort();
+		};
+	}, [userId]);
+
+	const staticsCards = useMemo(
+		() => ({
+			purchasedResearch: {
+				count: homeSummary.purchasedCount,
+				description: homeSummary.lastPurchasedAt
+					? `최근 구매 ${formatDateToDots(homeSummary.lastPurchasedAt)}`
+					: '최근 구매 내역 없음',
+			},
+			savedCard: {
+				count: homeSummary.savedCount,
+				description: `관심 주제 ${homeSummary.interestTopicCount}개`,
+			},
+			postedCard: {
+				count: homeSummary.publishedCount,
+				description: `검토 진행 중 ${homeSummary.inReviewCount}건`,
+			},
+			weeklyResult: {
+				count: homeSummary.resultsConfirmedThisWeek,
+				description: '이번 주 결과 확인 건수',
+			},
+		}),
+		[homeSummary]
+	);
+
+	useEffect(() => {
+		const controller = new AbortController();
+
+		async function fetchRecommendedCards() {
+			setIsLoadingRecommendedCards(true);
+			setRecommendedCardsError('');
+
+			try {
+				const response = await getRecommendedCards(userId || undefined, RECOMMENDED_LIMIT, {
+					signal: controller.signal,
+				});
+
+				setRecommendedCards(Array.isArray(response) ? response : []);
+			} catch (error) {
+				if (controller.signal.aborted) {
+					return;
+				}
+
+				if (!userId) {
+					try {
+						const fallbackResponse = await getCards(
+							{
+								status: CARD_STATUS.PUBLISHED,
+								sort: CARD_SORT.LATEST,
+								limit: RECOMMENDED_LIMIT,
+							},
+							{ signal: controller.signal }
+						);
+
+						setRecommendedCards(Array.isArray(fallbackResponse) ? fallbackResponse : []);
+						setRecommendedCardsError('');
+						return;
+					} catch (fallbackError) {
+						if (controller.signal.aborted) {
+							return;
+						}
+
+						setRecommendedCards([]);
+						setRecommendedCardsError(getApiErrorMessage(fallbackError));
+						return;
+					}
+				}
+
+				setRecommendedCards([]);
+				setRecommendedCardsError(getApiErrorMessage(error));
+			} finally {
+				setIsLoadingRecommendedCards(false);
+			}
+		}
+
+		fetchRecommendedCards();
+
+		return () => {
+			controller.abort();
+		};
+	}, [userId]);
 
 	const handleStaticsCardClick = (variant) => {
 		if (variant === 'purchasedResearch') {
@@ -89,9 +197,16 @@ function HomeMain() {
 					<section className="home-main-section home-main-section--statics" aria-label="통계 카드">
 						<div className="home-main-statics-grid">
 							{STATICS_ORDER.map((variant) => (
-								<StaticsCard key={variant} variant={variant} onClick={() => handleStaticsCardClick(variant)} />
+								<StaticsCard
+									key={variant}
+									variant={variant}
+									count={staticsCards[variant]?.count}
+									description={staticsCards[variant]?.description}
+									onClick={() => handleStaticsCardClick(variant)}
+								/>
 							))}
 						</div>
+						{homeSummaryError ? <p>{`홈 통계 조회 실패: ${homeSummaryError}`}</p> : null}
 					</section>
 
 					<section className="home-main-section home-main-section--recommended" aria-label="추천 정보 카드">
@@ -103,9 +218,15 @@ function HomeMain() {
 							</button>
 						</div>
 
+						{isLoadingRecommendedCards ? <p>추천 카드를 불러오는 중입니다...</p> : null}
+						{!isLoadingRecommendedCards && recommendedCardsError ? <p>{recommendedCardsError}</p> : null}
+						{!isLoadingRecommendedCards && !recommendedCardsError && !recommendedCards.length ? (
+							<p>표시할 추천 카드가 없습니다.</p>
+						) : null}
+
 						<div className="home-main-info-grid">
-							{RECOMMENDED_CARDS.map((card) => (
-								<InfoCard key={`${card.title}-${card.priceValue}`} size="compact" {...card} />
+							{recommendedCards.map((card) => (
+								<InfoCard key={card.id} size="compact" card={card} />
 							))}
 						</div>
 					</section>

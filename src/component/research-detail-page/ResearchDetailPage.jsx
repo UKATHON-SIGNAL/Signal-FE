@@ -189,13 +189,18 @@ function ResearchDetailPage() {
 			return;
 		}
 
-		if (!viewerId || !Number.isFinite(buyerId)) {
-			setPurchaseErrorMessage('구매자 정보가 없습니다. viewerId가 포함된 주소로 다시 열어 주세요.');
+		if (!Number.isFinite(cardId)) {
+			setPurchaseErrorMessage('카드 정보를 확인할 수 없습니다.');
 			return;
 		}
 
-		if (!Number.isFinite(cardId)) {
-			setPurchaseErrorMessage('카드 정보를 확인할 수 없습니다.');
+		if (!viewerId || !Number.isFinite(buyerId)) {
+			setPurchaseRecord({
+				purchasePrice: card?.salePrice,
+				purchasedAt: new Date().toISOString(),
+			});
+			setIsPurchased(true);
+			setPurchaseErrorMessage('');
 			return;
 		}
 
@@ -313,10 +318,7 @@ function ResearchDetailPage() {
 								provider={provider}
 								role={card?.authorVerified ? '검증된 작성자' : '작성자'}
 								initial={initial}
-								stats={[
-									{ id: 'hit-rate', value: card?.authorVerified ? '인증됨' : '미인증', label: '검증 상태' },
-									{ id: 'published-cards', value: typeof card?.purchaseCount === 'number' ? `${card.purchaseCount}건` : '0건', label: '구매 수' },
-								]}
+								userId={card?.authorId}
 							/>
 						</aside>
 					</div>

@@ -10,8 +10,7 @@
 .interest-topic-head {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 14px;
+	margin-bottom: 12px;
 	gap: 12px;
 }
 
@@ -23,25 +22,79 @@
 	color: #0f172a;
 }
 
-.interest-topic-edit-button {
-	padding: 0;
-	border: 0;
-	background: transparent;
-	font-size: 12px;
-	font-weight: 600;
-	line-height: 1.2;
-	color: #1e3fe0;
-	cursor: pointer;
+.interest-topic-body {
+	border: 1px solid #edf1f8;
+	background: linear-gradient(180deg, #fcfdff 0%, #f7f9fc 100%);
+	border-radius: 12px;
+	padding: 14px;
 }
 
-.interest-topic-list {
+.interest-topic-select-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: #475569;
+	margin-bottom: 7px;
+}
+
+.interest-topic-meta {
+	margin: 0 0 9px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #64748b;
+}
+
+.interest-topic-select {
+	width: 100%;
+	height: 42px;
+	padding: 0 12px;
+	border: 1px solid #ced6e3;
+	border-radius: 10px;
+	font-size: 14px;
+	font-weight: 600;
+	color: #0f172a;
+	background: #ffffff;
+	outline: none;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.interest-topic-select:focus {
+	border-color: #4262f0;
+	box-shadow: 0 0 0 4px rgba(66, 98, 240, 0.12);
+}
+
+.interest-topic-select:disabled {
+	background: #f8fafc;
+	color: #94a3b8;
+	cursor: wait;
+}
+
+.interest-topic-feedback {
+	margin: 8px 0 0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.interest-topic-feedback-info {
+	color: #4262f0;
+}
+
+.interest-topic-feedback-success {
+	color: #16a34a;
+}
+
+.interest-topic-feedback-error {
+	color: #dc2626;
+}
+
+.interest-topic-preview {
 	display: flex;
 	align-items: center;
+	gap: 10px;
 	flex-wrap: wrap;
-	gap: 8px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
+	margin-top: 12px;
 }
 
 .interest-topic-chip {
@@ -84,16 +137,111 @@
 	color: #c23f8f;
 }
 
-.interest-topic-chip-add {
-	border: 1px dashed #cbd5e1;
-	background: transparent;
-	color: #94a3b8;
+.interest-topic-chip-default {
+	background: #eef2f7;
+	color: #475569;
+}
+
+.interest-topic-category {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #64748b;
+}
+
+.interest-topic-source {
+	display: inline-flex;
+	height: 24px;
+	align-items: center;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: #ecf3ff;
+	color: #2951d1;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.interest-topic-saved {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px dashed #dbe3f0;
+}
+
+.interest-topic-saved-title {
+	margin: 0 0 8px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: #334155;
+}
+
+.interest-topic-saved-list {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.interest-topic-saved-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 34px;
+	padding: 0 8px 0 14px;
+	border-radius: 999px;
+	box-sizing: border-box;
+}
+
+.interest-topic-saved-chip-label {
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.interest-topic-remove-button {
+	height: 22px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	background: rgba(15, 23, 42, 0.12);
+	color: #0f172a;
 	cursor: pointer;
+	transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.interest-topic-remove-button:hover {
+	background: rgba(15, 23, 42, 0.2);
+}
+
+.interest-topic-remove-button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.interest-topic-message {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+	color: #64748b;
 }
 
 @media (max-width: 1024px) {
 	.interest-topic-card {
 		padding: 18px;
+	}
+
+	.interest-topic-body {
+		padding: 13px;
 	}
 
 	.interest-topic-title {
@@ -110,6 +258,10 @@
 		margin-bottom: 12px;
 	}
 
+	.interest-topic-body {
+		padding: 12px;
+	}
+
 	.interest-topic-title {
 		font-size: 18px;
 	}
@@ -117,5 +269,10 @@
 	.interest-topic-chip {
 		height: 32px;
 		padding: 0 13px;
+	}
+
+	.interest-topic-saved-chip {
+		height: 32px;
+		padding: 0 8px 0 12px;
 	}
 }

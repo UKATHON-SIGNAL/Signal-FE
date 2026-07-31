@@ -37,7 +37,6 @@ function Post({ onDraftChange }) {
 	const [draftCardId, setDraftCardId] = useState(null);
 	const [coreClaim, setCoreClaim] = useState('');
 	const [category, setCategory] = useState('macro');
-	const [subCategory, setSubCategory] = useState(CATEGORY_OPTIONS.macro[0].value);
 	const [date, setDate] = useState('');
 	const [decisionCondition, setDecisionCondition] = useState('');
 	const [counterEvidence, setCounterEvidence] = useState('');
@@ -52,16 +51,17 @@ function Post({ onDraftChange }) {
 	const fileInputRef = useRef(null);
 
 	const activeSubCategories = CATEGORY_OPTIONS[category] || CATEGORY_OPTIONS.macro;
-	const categoryId = activeSubCategories.find((item) => item.value === subCategory)?.id;
+	const categoryId = activeSubCategories[0]?.id;
 
 	useEffect(() => {
 		onDraftChange?.({
 			cardId: draftCardId,
 			coreClaim,
-			category: subCategory,
+			category,
 			categoryId,
 			categoryGroup: category,
-			subCategory,
+			subCategory: '',
+			topicId: null,
 			date,
 			decisionCondition,
 			counterEvidence,
@@ -73,7 +73,6 @@ function Post({ onDraftChange }) {
 		onDraftChange,
 		coreClaim,
 		category,
-		subCategory,
 		categoryId,
 		date,
 		decisionCondition,
@@ -83,12 +82,6 @@ function Post({ onDraftChange }) {
 		attachedFiles,
 		draftCardId,
 	]);
-
-	useEffect(() => {
-		if (!activeSubCategories.some((item) => item.value === subCategory)) {
-			setSubCategory(activeSubCategories[0].value);
-		}
-	}, [activeSubCategories, subCategory]);
 
 	const handleLinkChange = (index, value) => {
 		setLinks((prev) => prev.map((link, i) => (i === index ? value : link)));
@@ -349,18 +342,6 @@ function Post({ onDraftChange }) {
 					<select className="post-select" aria-label="대분류 선택" value={category} onChange={(e) => setCategory(e.target.value)}>
 						<option value="macro">거시·경제</option>
 						<option value="micro">미시·산업</option>
-					</select>
-					<select
-						className="post-select"
-						aria-label="중분류 선택"
-						value={subCategory}
-						onChange={(e) => setSubCategory(e.target.value)}
-					>
-						{activeSubCategories.map((item) => (
-							<option key={item.value} value={item.value}>
-								{item.label}
-							</option>
-						))}
 					</select>
 				</div>
 			</div>

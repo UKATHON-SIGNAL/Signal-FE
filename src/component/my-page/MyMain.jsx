@@ -88,8 +88,8 @@ function MyMain() {
 					</section>
 
 					<section className="my-main-top-grid" aria-label="프로필 및 성과">
-						<MyInfoCard />
-						<MyAchive />
+						<MyInfoCard userId={MY_AUTHOR_ID} />
+						<MyAchive userId={MY_AUTHOR_ID} />
 					</section>
 
 					<section className="my-main-section" aria-label="저장한 카드">
@@ -130,7 +130,7 @@ function MyMain() {
 							<Settings />
 						</div>
 						<div className="my-main-bottom-right">
-							<InterestTopic />
+							<InterestTopic userId={MY_AUTHOR_ID} />
 							<Help />
 						</div>
 					</section>

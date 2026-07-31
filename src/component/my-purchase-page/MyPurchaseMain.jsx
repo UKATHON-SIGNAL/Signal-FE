@@ -8,7 +8,7 @@ import InfoCard from '../element/InfoCard';
 import SafeBusinessModel from './SafeBusinessModel';
 import MyCollectionGuide from './MyCollectionGuide';
 import RecentlyUpdate from './RecentlyUpdate';
-import { confirmPurchaseResult, getMyPurchaseSummary } from '../../api/purchasesApi';
+import { confirmPurchaseResult, getMyPurchaseSummary, getMyPurchases } from '../../api/purchasesApi';
 import { getApiErrorMessage } from '../../api/httpClient';
 
 const TAB_ITEMS = ['전체', '진행 중', '결과 확인', '저장함'];
@@ -22,63 +22,66 @@ const INITIAL_SUMMARY = {
 	interestTopicCount: 8,
 };
 
-const INITIAL_PURCHASE_ITEMS = [
-	{
-		id: 1,
-		className: 'is-complete',
-		categoryLabel: '산업·기업',
-		title: 'HBM4 경쟁 구도와 수혜 기업 분석',
+const INITIAL_PURCHASE_ITEMS = [];
+
+function mapPurchaseStatusToUi(status) {
+	const normalizedStatus = String(status || '').toUpperCase();
+
+	switch (normalizedStatus) {
+		case 'IN_PROGRESS':
+			return {
+				className: 'is-pending',
+				statusLabel: '진행 중',
+				actionLabel: '결과 확인',
+			};
+		case 'PENDING_CONFIRMATION':
+			return {
+				className: 'is-pending',
+				statusLabel: '결과 확인 대기',
+				actionLabel: '결과 확인',
+			};
+		case 'SAVED':
+			return {
+				className: 'is-saved',
+				statusLabel: '저장함',
+				actionLabel: '리서치 보기',
+			};
+		case 'CONFIRMED':
+		default:
+			return {
+				className: 'is-complete',
+				statusLabel: '확인 완료',
+				actionLabel: '리서치 다시 보기',
+			};
+	}
+}
+
+function mapApiPurchaseItemToInfoCardItem(item) {
+	const uiState = mapPurchaseStatusToUi(item?.status);
+	const cardId = Number(item?.cardId);
+	const hasPurchasePrice = typeof item?.purchasePrice === 'number';
+	const hasSalePrice = typeof item?.salePrice === 'number';
+	const dateLabel = formatDateToDots(item?.date);
+	const safeTitle = item?.title || '-';
+	const safeCategoryName = item?.categoryName || '-';
+	const safeId = Number.isInteger(cardId) && cardId > 0 ? cardId : `saved-${safeTitle}-${safeCategoryName}`;
+
+	return {
+		id: safeId,
+		className: uiState.className,
+		categoryLabel: safeCategoryName,
+		title: safeTitle,
 		providerLabel: 'AI 검토 상태',
-		statusLabel: '검증 완료',
-		timeLabel: '구매일 2026.07.19',
-		priceValue: '₩29,000',
-		actionLabel: '리서치 다시 보기',
-	},
-	{
-		id: 2,
-		className: 'is-pending',
-		categoryLabel: '거시·경제',
-		title: '미국 금리 사이클 전환과 자산 배분 전략',
-		providerLabel: 'AI 검토 상태',
-		statusLabel: '결과 확인 대기',
-		timeLabel: '구매일 2026.07.17',
-		priceValue: '₩24,000',
-		actionLabel: '결과 확인',
-	},
-	{
-		id: 3,
-		className: 'is-complete',
-		categoryLabel: '테크·AI',
-		title: 'AI 에이전트 시장 규모 전망과 핵심 플레이어',
-		providerLabel: 'AI 검토 상태',
-		statusLabel: '검증 완료',
-		timeLabel: '구매일 2026.07.16',
-		priceValue: '₩22,000',
-		actionLabel: '리서치 다시 보기',
-	},
-	{
-		id: 4,
-		className: 'is-saved',
-		categoryLabel: '소비자 트렌드',
-		title: 'Z세대 소비 패턴 변화와 브랜드 기회 요인',
-		providerLabel: 'AI 검토 상태',
-		statusLabel: '저장함',
-		timeLabel: '구매일 2026.07.14',
-		priceValue: '₩16,000',
-		actionLabel: '리서치 보기',
-	},
-	{
-		id: 5,
-		className: 'is-complete',
-		categoryLabel: '거시·경제',
-		title: '원/달러 환율 전망과 수출 기업 영향 분석',
-		providerLabel: 'AI 검토 상태',
-		statusLabel: '검증 완료',
-		timeLabel: '구매일 2026.07.12',
-		priceValue: '₩18,000',
-		actionLabel: '리서치 다시 보기',
-	},
-];
+		statusLabel: uiState.statusLabel,
+		timeLabel: `기준일 ${dateLabel || '-'}`,
+		priceValue: hasPurchasePrice
+			? formatCurrency(item.purchasePrice)
+			: hasSalePrice
+				? formatCurrency(item.salePrice)
+				: '₩0',
+		actionLabel: uiState.actionLabel,
+	};
+}
 
 function formatDateToDots(value) {
 	const date = value instanceof Date ? value : new Date(value);
@@ -108,6 +111,7 @@ function MyPurchaseMain() {
 	const [purchaseItems, setPurchaseItems] = useState(INITIAL_PURCHASE_ITEMS);
 	const [summary, setSummary] = useState(INITIAL_SUMMARY);
 	const [summaryErrorMessage, setSummaryErrorMessage] = useState('');
+	const [purchaseErrorMessage, setPurchaseErrorMessage] = useState('');
 	const [isConfirmingPurchaseId, setIsConfirmingPurchaseId] = useState(null);
 	const [actionMessage, setActionMessage] = useState('');
 
@@ -139,6 +143,38 @@ function MyPurchaseMain() {
 		}
 
 		fetchMyPurchaseSummary();
+
+		return () => {
+			controller.abort();
+		};
+	}, []);
+
+	useEffect(() => {
+		const controller = new AbortController();
+
+		async function fetchMyPurchases() {
+			setPurchaseErrorMessage('');
+
+			try {
+				const response = await getMyPurchases(MY_PURCHASE_USER_ID, {
+					signal: controller.signal,
+				});
+
+				const nextItems = Array.isArray(response)
+					? response.map(mapApiPurchaseItemToInfoCardItem)
+					: [];
+
+				setPurchaseItems(nextItems);
+			} catch (error) {
+				if (controller.signal.aborted) {
+					return;
+				}
+
+				setPurchaseErrorMessage(getApiErrorMessage(error));
+			}
+		}
+
+		fetchMyPurchases();
 
 		return () => {
 			controller.abort();
@@ -278,25 +314,27 @@ function MyPurchaseMain() {
 									const isConfirming = isConfirmingPurchaseId === item.id;
 
 									return (
-									<InfoCard
-										key={item.id}
-										size="compact"
-										showBookmark={false}
-										showPurchaseCount={false}
-										categoryLabel={item.categoryLabel}
-										title={item.title}
-										providerLabel={item.providerLabel}
-										statusLabel={item.statusLabel}
-										timeLabel={item.timeLabel}
-										priceValue={item.priceValue}
-										actionLabel={isConfirming ? '확인 중...' : item.actionLabel}
-										className={`my-purchase-list-card ${item.className}`}
-										onActionClick={() => handlePurchaseActionClick(item)}
-										actionDisabled={isPendingItem && isConfirmingPurchaseId !== null}
-									/>
+										<InfoCard
+											key={item.id}
+											size="compact"
+											showBookmark={false}
+											showPurchaseCount={false}
+											categoryLabel={item.categoryLabel}
+											title={item.title}
+											providerLabel={item.providerLabel}
+											statusLabel={item.statusLabel}
+											timeLabel={item.timeLabel}
+											priceValue={item.priceValue}
+											actionLabel={isConfirming ? '확인 중...' : item.actionLabel}
+											className={`my-purchase-list-card ${item.className}`}
+											onActionClick={() => handlePurchaseActionClick(item)}
+											actionDisabled={isPendingItem && isConfirmingPurchaseId !== null}
+										/>
 									);
 								})}
 							</div>
+
+							{purchaseErrorMessage ? <p>{`구매 목록 조회 실패: ${purchaseErrorMessage}`}</p> : null}
 
 							<footer className="my-purchase-footer" aria-label="목록 페이지">
 								<p className="my-purchase-total">총 {purchaseItems.length}건</p>
@@ -319,7 +357,7 @@ function MyPurchaseMain() {
 
 						<aside className="my-purchase-secondary" aria-label="보조 정보">
 							<SafeBusinessModel />
-							<RecentlyUpdate />
+							<RecentlyUpdate userId={MY_PURCHASE_USER_ID} limit={5} />
 							<MyCollectionGuide />
 						</aside>
 					</div>
