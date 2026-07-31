@@ -62,6 +62,13 @@
 	border-top: 0;
 }
 
+.ai-recommend-card__state {
+	margin: 12px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #64748b;
+}
+
 .ai-recommend-card__item-wrap {
 	margin: 0;
 	border-bottom: 1px solid #f1f4f9;

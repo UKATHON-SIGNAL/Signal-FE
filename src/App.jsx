@@ -16,7 +16,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomeMain />} />
         <Route path="/market-search-page" element={<MarketSearchMain />} />
-        <Route path="/research-detail-page" element={<ResearchDetailPage />} />
+        <Route path="/research-detail-page/:cardId?" element={<ResearchDetailPage />} />
         <Route path="/my-purchase-page" element={<MyPurchaseMain />} />
         <Route path="/info-post-page" element={<InfoPostMain />} />
         <Route path="/my-page" element={<MyMain />} />

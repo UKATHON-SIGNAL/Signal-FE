@@ -1,11 +1,12 @@
 import './Post.css';
-import { useRef, useState } from 'react';
-import iconChevronDown from '../../assets/icon/home-page/DownIcon.svg';
+import { useEffect, useRef, useState } from 'react';
 import iconLink from '../../assets/icon/new-post/iconLink.svg';
 import iconClose from '../../assets/icon/new-post/iconClose.svg';
 import iconLinkAdd from '../../assets/icon/new-post/iconLinkAdd.svg';
 import iconUpload from '../../assets/icon/new-post/iconUpload.svg';
 import iconFilePick from '../../assets/icon/new-post/iconFilePick.svg';
+import { createCardDraft } from '../../api/infoPostApi';
+import { getApiErrorMessage } from '../../api/httpClient';
 
 const sourceLinks = [
 	'https://www.federalreserve.gov/newsevents/pressreleases.htm',
@@ -15,14 +16,28 @@ const sourceLinks = [
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_EXTENSIONS = new Set(['pdf', 'png', 'jpg', 'jpeg', 'xlsx']);
+const DEFAULT_AUTHOR_ID = 1;
+
+const CATEGORY_OPTIONS = {
+	macro: [
+		{ value: 'monetary', label: '통화정책', id: 2 },
+		{ value: 'fiscal', label: '재정정책', id: 3 },
+	],
+	micro: [
+		{ value: 'industry', label: '산업 동향', id: 4 },
+		{ value: 'company', label: '기업 실적', id: 5 },
+	],
+};
 
 function StepBadge({ step }) {
 	return <span className="post-step-badge">{step}</span>;
 }
 
-function Post() {
+function Post({ onDraftChange }) {
+	const [draftCardId, setDraftCardId] = useState(null);
 	const [coreClaim, setCoreClaim] = useState('');
-	const [category, setCategory] = useState('');
+	const [category, setCategory] = useState('macro');
+	const [subCategory, setSubCategory] = useState(CATEGORY_OPTIONS.macro[0].value);
 	const [date, setDate] = useState('');
 	const [decisionCondition, setDecisionCondition] = useState('');
 	const [counterEvidence, setCounterEvidence] = useState('');
@@ -30,8 +45,50 @@ function Post() {
 	const [links, setLinks] = useState(sourceLinks);
 	const [attachedFiles, setAttachedFiles] = useState([]);
 	const [uploadError, setUploadError] = useState('');
+	const [draftError, setDraftError] = useState('');
+	const [draftSuccessMessage, setDraftSuccessMessage] = useState('');
+	const [isDraftSubmitting, setIsDraftSubmitting] = useState(false);
 	const [isDragActive, setIsDragActive] = useState(false);
 	const fileInputRef = useRef(null);
+
+	const activeSubCategories = CATEGORY_OPTIONS[category] || CATEGORY_OPTIONS.macro;
+	const categoryId = activeSubCategories.find((item) => item.value === subCategory)?.id;
+
+	useEffect(() => {
+		onDraftChange?.({
+			cardId: draftCardId,
+			coreClaim,
+			category: subCategory,
+			categoryId,
+			categoryGroup: category,
+			subCategory,
+			date,
+			decisionCondition,
+			counterEvidence,
+			basisSummarize,
+			links,
+			attachedFiles,
+		});
+	}, [
+		onDraftChange,
+		coreClaim,
+		category,
+		subCategory,
+		categoryId,
+		date,
+		decisionCondition,
+		counterEvidence,
+		basisSummarize,
+		links,
+		attachedFiles,
+		draftCardId,
+	]);
+
+	useEffect(() => {
+		if (!activeSubCategories.some((item) => item.value === subCategory)) {
+			setSubCategory(activeSubCategories[0].value);
+		}
+	}, [activeSubCategories, subCategory]);
 
 	const handleLinkChange = (index, value) => {
 		setLinks((prev) => prev.map((link, i) => (i === index ? value : link)));
@@ -155,6 +212,114 @@ function Post() {
 		);
 	};
 
+	const toResultDueAt = (value) => {
+		if (!value) {
+			return '';
+		}
+
+		return `${value}T00:00:00`;
+	};
+
+	const mapLinksToSources = () => {
+		return links
+			.map((link) => link.trim())
+			.filter(Boolean)
+			.map((url) => {
+				let title = '출처 링크';
+
+				try {
+					const host = new URL(url).hostname.replace(/^www\./, '');
+					title = host || title;
+				} catch {
+					// URL 파싱 실패 시 기본 제목을 사용합니다.
+				}
+
+				return {
+					url,
+					title,
+				};
+			});
+	};
+
+	const validateDraftPayload = (payload) => {
+		if (!payload.categoryId) {
+			return '카테고리를 선택해 주세요.';
+		}
+
+		if (!payload.claim.trim()) {
+			return '핵심 주장을 입력해 주세요.';
+		}
+
+		if (!payload.successCondition.trim()) {
+			return '정량 판정 조건을 입력해 주세요.';
+		}
+
+		if (!payload.failureCondition.trim()) {
+			return '반증 조건을 입력해 주세요.';
+		}
+
+		if (!payload.evidenceSummary.trim()) {
+			return '근거 요약을 입력해 주세요.';
+		}
+
+		if (!payload.resultDueAt) {
+			return '결과 기한을 선택해 주세요.';
+		}
+
+		const dueAtDate = new Date(payload.resultDueAt);
+		if (Number.isNaN(dueAtDate.getTime())) {
+			return '결과 기한 형식이 올바르지 않습니다.';
+		}
+
+		if (dueAtDate.getTime() <= Date.now()) {
+			return '결과 기한은 현재 시각 이후여야 합니다.';
+		}
+
+		if (!payload.sources.length) {
+			return '출처 링크를 1개 이상 입력해 주세요.';
+		}
+
+		return '';
+	};
+
+	const handleCreateDraft = async () => {
+		if (isDraftSubmitting) {
+			return;
+		}
+
+		setDraftError('');
+		setDraftSuccessMessage('');
+
+		const payload = {
+			authorId: DEFAULT_AUTHOR_ID,
+			categoryId,
+			claim: coreClaim.trim(),
+			successCondition: decisionCondition.trim(),
+			failureCondition: counterEvidence.trim(),
+			evidenceSummary: basisSummarize.trim(),
+			resultDueAt: toResultDueAt(date),
+			sources: mapLinksToSources(),
+		};
+
+		const validationMessage = validateDraftPayload(payload);
+		if (validationMessage) {
+			setDraftError(validationMessage);
+			return;
+		}
+
+		setIsDraftSubmitting(true);
+
+		try {
+			const response = await createCardDraft(payload);
+			setDraftCardId(response?.id ?? null);
+			setDraftSuccessMessage(`초안이 생성되었습니다. 카드 ID: ${response?.id ?? '-'}`);
+		} catch (error) {
+			setDraftError(getApiErrorMessage(error));
+		} finally {
+			setIsDraftSubmitting(false);
+		}
+	};
+
 	return (
 		<section className="post-form" data-node-id="74:874" aria-label="정보 카드 발행 작성 폼">
 			<div className="post-row post-row-summary">
@@ -185,9 +350,17 @@ function Post() {
 						<option value="macro">거시·경제</option>
 						<option value="micro">미시·산업</option>
 					</select>
-					<select className="post-select" aria-label="중분류 선택">
-						<option value="monetary">통화정책</option>
-						<option value="fiscal">재정정책</option>
+					<select
+						className="post-select"
+						aria-label="중분류 선택"
+						value={subCategory}
+						onChange={(e) => setSubCategory(e.target.value)}
+					>
+						{activeSubCategories.map((item) => (
+							<option key={item.value} value={item.value}>
+								{item.label}
+							</option>
+						))}
 					</select>
 				</div>
 			</div>
@@ -358,6 +531,18 @@ function Post() {
 						})}
 					</ul>
 				)}
+				<div className="post-draft-actions">
+					<button
+						className="post-draft-submit-btn"
+						type="button"
+						onClick={handleCreateDraft}
+						disabled={isDraftSubmitting}
+					>
+						{isDraftSubmitting ? '초안 생성 중...' : '초안 저장'}
+					</button>
+				</div>
+				{draftError && <p className="post-draft-message post-draft-message-error">{draftError}</p>}
+				{draftSuccessMessage && <p className="post-draft-message post-draft-message-success">{draftSuccessMessage}</p>}
 			</div>
 		</section>
 	);

@@ -254,6 +254,13 @@
 	box-shadow: 0 0 0 3px rgba(39, 70, 223, 0.18);
 }
 
+.info-card__action:disabled {
+	cursor: not-allowed;
+	filter: none;
+	transform: none;
+	opacity: 0.6;
+}
+
 .info-card--wide .info-card__body {
 	gap: 10px;
 }

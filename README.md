@@ -1,12 +1,21 @@
-# React + Vite
+# Signal-FE
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 실행 방법
 
-Currently, two official plugins are available:
+1. `.env.example`을 참고해 `.env` 파일을 만듭니다.
+2. 의존성을 설치합니다.
+3. 개발 서버를 실행합니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+## 백엔드 API 연결 준비
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- 기본 서버 주소: `https://signal-be-production-10a9.up.railway.app`
+- 환경변수 키: `VITE_API_BASE_URL`, `VITE_API_TIMEOUT_MS`
+- 공통 API 클라이언트: `src/api/httpClient.js`
+- 정보카드 API 모듈: `src/api/infoPostApi.js`
+
+엔드포인트 경로가 백엔드 명세와 다르면 `src/api/infoPostApi.js`의 `INFO_POST_ENDPOINTS`만 수정하면 됩니다.

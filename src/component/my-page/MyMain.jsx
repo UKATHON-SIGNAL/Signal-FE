@@ -1,4 +1,5 @@
 import './MyMain.css';
+import { useEffect, useState } from 'react';
 import Aside from '../element/Aside';
 import Header from '../element/Header';
 import MyInfoCard from './MyInfoCard';
@@ -7,8 +8,16 @@ import InfoCard from '../element/InfoCard';
 import Settings from './Settings';
 import InterestTopic from './InterestTopic';
 import Help from './Help';
+import { getCards, CARD_SORT } from '../../api/cardsApi';
+import { getApiErrorMessage } from '../../api/httpClient';
+
+const MY_AUTHOR_ID = 1;
 
 function MyMain() {
+	const [createdCards, setCreatedCards] = useState([]);
+	const [isCreatedCardsLoading, setIsCreatedCardsLoading] = useState(true);
+	const [createdCardsErrorMessage, setCreatedCardsErrorMessage] = useState('');
+
 	const savedCards = [
 		{
 			categoryLabel: '산업·기업',
@@ -30,26 +39,40 @@ function MyMain() {
 		},
 	];
 
-	const createdCards = [
-		{
-			categoryLabel: '거시·경제',
-			title: '엔화 약세, 국내 수출주 영향 시나리오',
-			providerLabel: '판매 34건',
-			priceValue: '₩19,000',
-		},
-		{
-			categoryLabel: '산업·기업',
-			title: '실적시즌 프리뷰: 컨센서스 vs 서프라이즈',
-			providerLabel: '판매 51건',
-			priceValue: '₩17,900',
-		},
-		{
-			categoryLabel: '테크·AI',
-			title: '파운드리 3나노 수율 경쟁 점검',
-			providerLabel: '판매 0건',
-			priceValue: '₩26,000',
-		},
-	];
+	useEffect(() => {
+		const controller = new AbortController();
+
+		async function fetchCreatedCards() {
+			setIsCreatedCardsLoading(true);
+			setCreatedCardsErrorMessage('');
+
+			try {
+				const response = await getCards(
+					{
+						authorId: MY_AUTHOR_ID,
+						sort: CARD_SORT.LATEST,
+					},
+					{ signal: controller.signal }
+				);
+
+				setCreatedCards(Array.isArray(response) ? response : []);
+			} catch (error) {
+				if (controller.signal.aborted) {
+					return;
+				}
+
+				setCreatedCardsErrorMessage(getApiErrorMessage(error));
+			} finally {
+				setIsCreatedCardsLoading(false);
+			}
+		}
+
+		fetchCreatedCards();
+
+		return () => {
+			controller.abort();
+		};
+	}, []);
 
 	return (
 		<div className="my-main-screen">
@@ -91,8 +114,13 @@ function MyMain() {
 							</button>
 						</div>
 						<div className="my-main-card-grid">
+							{isCreatedCardsLoading ? <p>작성한 카드를 불러오는 중입니다...</p> : null}
+							{!isCreatedCardsLoading && createdCardsErrorMessage ? <p>{createdCardsErrorMessage}</p> : null}
+							{!isCreatedCardsLoading && !createdCardsErrorMessage && !createdCards.length ? (
+								<p>작성한 카드가 없습니다.</p>
+							) : null}
 							{createdCards.map((card) => (
-								<InfoCard key={card.title} size="xs" {...card} />
+								<InfoCard key={card.id} size="xs" card={card} />
 							))}
 						</div>
 					</section>

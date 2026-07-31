@@ -96,6 +96,13 @@
 	align-items: start;
 }
 
+.my-purchase-action-message {
+	margin: 10px 0 0;
+	font-size: 13px;
+	line-height: 1.4;
+	color: #475569;
+}
+
 .my-purchase-primary {
 	min-width: 0;
 }

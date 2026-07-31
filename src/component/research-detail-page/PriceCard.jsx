@@ -8,6 +8,7 @@ function PriceCard({
 	purchaseButtonText = '전체 리서치 구매하기',
 	saveButtonText = '카드 저장하기',
 	noteText = '고정가 구매 후 재판매는 불가하며, 결과는 작성자 평가에 반영됩니다.',
+	isPurchasing = false,
 	onPurchase,
 	onSave,
 }) {
@@ -16,7 +17,12 @@ function PriceCard({
 			<p className="price-card__label">{priceLabel}</p>
 			<strong className="price-card__value">{priceValue}</strong>
 
-			<button type="button" className="price-card__button price-card__button--primary" onClick={onPurchase}>
+			<button
+				type="button"
+				className="price-card__button price-card__button--primary"
+				onClick={onPurchase}
+				disabled={isPurchasing}
+			>
 				{purchaseButtonText}
 			</button>
 

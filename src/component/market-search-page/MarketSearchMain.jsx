@@ -1,12 +1,58 @@
 import './MarketSearchMain.css';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Aside from '../element/Aside';
 import Header from '../element/Header';
 import InfoCard from '../element/InfoCard';
 import AIRecommendCard from './AIRecommendCard';
 import UsageGuide from './UsageGuide';
 import RecentlyTopic from './RecentlyTopic';
+import { getCards, CARD_SORT, CARD_STATUS } from '../../api/cardsApi';
+import { getApiErrorMessage } from '../../api/httpClient';
 
 function MarketSearchMain() {
+	const location = useLocation();
+	const searchParams = new URLSearchParams(location.search);
+	const userId = searchParams.get('userId') || searchParams.get('viewerId');
+	const [cards, setCards] = useState([]);
+	const [isLoading, setIsLoading] = useState(true);
+	const [errorMessage, setErrorMessage] = useState('');
+
+	useEffect(() => {
+		const controller = new AbortController();
+
+		async function fetchCards() {
+			setIsLoading(true);
+			setErrorMessage('');
+
+			try {
+				const response = await getCards(
+					{
+						status: CARD_STATUS.PUBLISHED,
+						sort: CARD_SORT.LATEST,
+					},
+					{ signal: controller.signal }
+				);
+
+				setCards(Array.isArray(response) ? response : []);
+			} catch (error) {
+				if (controller.signal.aborted) {
+					return;
+				}
+
+				setErrorMessage(getApiErrorMessage(error));
+			} finally {
+				setIsLoading(false);
+			}
+		}
+
+		fetchCards();
+
+		return () => {
+			controller.abort();
+		};
+	}, []);
+
 	return (
 		<div className="market-search-screen">
 			<Header />
@@ -24,70 +70,21 @@ function MarketSearchMain() {
 
 					<section className="market-search-layout" aria-label="시장 카드 레이아웃">
 						<div className="market-search-main-column">
-							<InfoCard
-								size="medium"
-								className="market-search-main-card"
-								categoryLabel="산업·기업"
-								title="HBM4 경쟁 구도와 수혜 기업 분석"
-								description="HBM4 시장의 공급사 경쟁 구도와 핵심 수혜 기업의 포지션을 심층 분석했습니다."
-								providerLabel="Insight Pro"
-								statusLabel="검증완료"
-								periodLabel="결과 기한 2026.07.19"
-								sourceLabel="참고 소스 28개"
-								estimatedLabel="AI 추정가 범위"
-								estimatedValue="₩26,000~32,000"
-								priceValue="₩29,000"
-								actionLabel="전체 리서치 열람"
-							/>
-                            <InfoCard
-								size="medium"
-								className="market-search-main-card"
-								categoryLabel="산업·기업"
-								title="HBM4 경쟁 구도와 수혜 기업 분석"
-								description="HBM4 시장의 공급사 경쟁 구도와 핵심 수혜 기업의 포지션을 심층 분석했습니다."
-								providerLabel="Insight Pro"
-								statusLabel="검증완료"
-								periodLabel="결과 기한 2026.07.19"
-								sourceLabel="참고 소스 28개"
-								estimatedLabel="AI 추정가 범위"
-								estimatedValue="₩26,000~32,000"
-								priceValue="₩29,000"
-								actionLabel="전체 리서치 열람"
-							/>
-                            <InfoCard
-								size="medium"
-								className="market-search-main-card"
-								categoryLabel="산업·기업"
-								title="HBM4 경쟁 구도와 수혜 기업 분석"
-								description="HBM4 시장의 공급사 경쟁 구도와 핵심 수혜 기업의 포지션을 심층 분석했습니다."
-								providerLabel="Insight Pro"
-								statusLabel="검증완료"
-								periodLabel="결과 기한 2026.07.19"
-								sourceLabel="참고 소스 28개"
-								estimatedLabel="AI 추정가 범위"
-								estimatedValue="₩26,000~32,000"
-								priceValue="₩29,000"
-								actionLabel="전체 리서치 열람"
-							/>
-                            <InfoCard
-								size="medium"
-								className="market-search-main-card"
-								categoryLabel="산업·기업"
-								title="HBM4 경쟁 구도와 수혜 기업 분석"
-								description="HBM4 시장의 공급사 경쟁 구도와 핵심 수혜 기업의 포지션을 심층 분석했습니다."
-								providerLabel="Insight Pro"
-								statusLabel="검증완료"
-								periodLabel="결과 기한 2026.07.19"
-								sourceLabel="참고 소스 28개"
-								estimatedLabel="AI 추정가 범위"
-								estimatedValue="₩26,000~32,000"
-								priceValue="₩29,000"
-								actionLabel="전체 리서치 열람"
-							/>
+							{isLoading ? <p>카드 목록을 불러오는 중입니다...</p> : null}
+							{!isLoading && errorMessage ? <p>{errorMessage}</p> : null}
+							{!isLoading && !errorMessage && !cards.length ? <p>표시할 카드가 없습니다.</p> : null}
+							{cards.map((card) => (
+								<InfoCard
+									key={card.id}
+									size="medium"
+									className="market-search-main-card"
+									card={card}
+								/>
+							))}
 						</div>
 
 						<aside className="market-search-side-column" aria-label="시장 탐색 보조 정보">
-							<AIRecommendCard />
+							<AIRecommendCard userId={userId} />
 							<UsageGuide />
 							<RecentlyTopic />
 						</aside>
