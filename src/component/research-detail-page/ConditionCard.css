@@ -1,0 +1,134 @@
+.condition-card {
+	width: 100%;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	background: #ffffff;
+	padding: 28px;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	color: #0f172a;
+	word-break: break-word;
+}
+
+.condition-card__title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.13;
+	letter-spacing: 0;
+	color: #0f172a;
+}
+
+.condition-card__block {
+	margin-top: 16px;
+}
+
+.condition-card__label {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0;
+}
+
+.condition-card__label--success {
+	color: #0f8f60;
+}
+
+.condition-card__label--failure {
+	color: #dc2626;
+}
+
+.condition-card__text {
+	margin: 8px 0 0;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.7;
+	letter-spacing: 0;
+	color: #475569;
+	max-width: 100%;
+}
+
+.condition-card__sources {
+	margin-top: 22px;
+}
+
+.condition-card__source-label {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0;
+	color: #475569;
+}
+
+.condition-card__source-list {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.condition-card__source-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	min-width: 0;
+}
+
+.condition-card__source-icon {
+	width: 12px;
+	height: 12px;
+	border: 1px solid #bfd0ef;
+	border-radius: 2px;
+	background: #ffffff;
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	margin-top: 2px;
+}
+
+.condition-card__source-link {
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #1e3fe0;
+	text-decoration: none;
+	word-break: break-all;
+	min-width: 0;
+}
+
+.condition-card__source-link:hover {
+	text-decoration: underline;
+}
+
+@media (max-width: 1024px) {
+	.condition-card {
+		padding: 22px;
+	}
+
+	.condition-card__sources {
+		margin-top: 20px;
+	}
+}
+
+@media (max-width: 768px) {
+	.condition-card {
+		padding: 18px;
+	}
+
+	.condition-card__title {
+		font-size: 14px;
+		line-height: 1.3;
+	}
+
+	.condition-card__text {
+		font-size: 12px;
+		line-height: 1.65;
+	}
+
+	.condition-card__source-list {
+		gap: 6px;
+	}
+}

@@ -1,0 +1,281 @@
+.my-purchase-screen {
+	min-height: 100vh;
+	background: #f0f1f5;
+	color: #0f172a;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+.my-purchase-body {
+	display: flex;
+	align-items: stretch;
+	min-height: calc(100vh - 76px);
+}
+
+.my-purchase-content {
+	flex: 1;
+	padding: 28px 32px 40px;
+	box-sizing: border-box;
+}
+
+.my-purchase-heading {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.my-purchase-title {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.my-purchase-description {
+	margin: 0;
+	font-size: 14px;
+	color: #64748b;
+	line-height: 1.4;
+}
+
+.my-purchase-statics {
+	margin-top: 24px;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.my-purchase-toolbar {
+	margin-top: 18px;
+	border-bottom: 1px solid #e6e9f0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.my-purchase-tabs {
+	display: flex;
+	align-items: flex-end;
+	gap: 22px;
+}
+
+.my-purchase-tab {
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	font-size: 14px;
+	font-weight: 600;
+	color: #64748b;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.my-purchase-tab.is-active {
+	color: #1e3fe0;
+	border-bottom-color: #1e3fe0;
+}
+
+.my-purchase-sort {
+	height: 30px;
+	border: 0;
+	background: transparent;
+	padding: 0;
+	font-size: 13px;
+	color: #475569;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.my-purchase-layout {
+	margin-top: 18px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 20px;
+	align-items: start;
+}
+
+.my-purchase-primary {
+	min-width: 0;
+}
+
+.my-purchase-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.my-purchase-list-card.info-card--compact {
+	max-width: none;
+	min-height: 104px;
+	padding: 16px 18px 14px;
+	border-radius: 14px;
+}
+
+.my-purchase-list-card .info-card__title {
+	font-size: 15px;
+	line-height: 1.3;
+}
+
+.my-purchase-list-card .info-card__provider-label,
+.my-purchase-list-card .info-card__info-text {
+	font-size: 12px;
+	color: #94a3b8;
+}
+
+.my-purchase-list-card .info-card__status {
+	font-size: 11px;
+	padding: 0 10px;
+	min-height: 23px;
+}
+
+.my-purchase-list-card .info-card__price {
+	font-size: 14px;
+	color: #0f172a;
+}
+
+.my-purchase-list-card .info-card__action {
+	margin-top: 0;
+	align-self: flex-end;
+	width: 124px;
+	min-height: 35px;
+	font-size: 12px;
+	border-radius: 8px;
+}
+
+.my-purchase-list-card.is-pending .info-card__status--success {
+	background: #fbe8c6;
+	color: #a5670a;
+}
+
+.my-purchase-list-card.is-pending .info-card__action,
+.my-purchase-list-card.is-saved .info-card__action {
+	background: #ffffff;
+	border: 1px solid #e6e9f0;
+	color: #475569;
+	box-shadow: none;
+}
+
+.my-purchase-list-card.is-saved .info-card__status--success {
+	background: #ece6fb;
+	color: #5b3fd6;
+}
+
+.my-purchase-footer {
+	margin-top: 14px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.my-purchase-total {
+	margin: 0;
+	font-size: 13px;
+	color: #64748b;
+}
+
+.my-purchase-pagination {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.my-purchase-pagination button {
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	border: 1px solid #e6e9f0;
+	background: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	color: #475569;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.my-purchase-pagination .is-active {
+	background: #1e3fe0;
+	border-color: #1e3fe0;
+	color: #ffffff;
+}
+
+.my-purchase-secondary {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+@media (max-width: 1024px) {
+	.my-purchase-body {
+		flex-direction: column;
+	}
+
+	.my-purchase-content {
+		padding: 20px;
+	}
+
+	.my-purchase-statics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.my-purchase-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.my-purchase-secondary {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+	}
+
+	.my-purchase-secondary .my-collection-guide {
+		grid-column: 1 / -1;
+		max-width: none;
+	}
+}
+
+@media (max-width: 768px) {
+	.my-purchase-content {
+		padding: 16px;
+	}
+
+	.my-purchase-statics {
+		grid-template-columns: 1fr;
+	}
+
+	.my-purchase-toolbar {
+		flex-direction: column;
+		align-items: flex-start;
+		padding-bottom: 8px;
+	}
+
+	.my-purchase-tabs {
+		gap: 16px;
+		overflow-x: auto;
+		width: 100%;
+	}
+
+	.my-purchase-sort {
+		height: auto;
+	}
+
+	.my-purchase-list-card.info-card--compact {
+		min-height: 0;
+	}
+
+	.my-purchase-list-card .info-card__action {
+		align-self: stretch;
+		width: 100%;
+	}
+
+	.my-purchase-footer {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.my-purchase-secondary {
+		grid-template-columns: 1fr;
+	}
+}

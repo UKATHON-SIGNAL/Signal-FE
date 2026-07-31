@@ -1,0 +1,27 @@
+.warning-card {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 19px 20px 20px;
+	border-radius: 14px;
+	background: #0a1530;
+	box-sizing: border-box;
+}
+
+.warning-card__icon {
+	width: 16px;
+	height: 16px;
+	flex: 0 0 auto;
+	display: block;
+}
+
+.warning-card__message {
+	margin: 1px 0 0;
+	max-width: 251.54px;
+	color: #c3cbe0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 19.2px;
+	word-break: break-word;
+	letter-spacing: 0;
+}

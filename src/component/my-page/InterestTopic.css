@@ -1,0 +1,121 @@
+.interest-topic-card {
+	background: #ffffff;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	padding: 20px 22px 22px;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+.interest-topic-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 14px;
+	gap: 12px;
+}
+
+.interest-topic-title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: #0f172a;
+}
+
+.interest-topic-edit-button {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #1e3fe0;
+	cursor: pointer;
+}
+
+.interest-topic-list {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.interest-topic-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 34px;
+	padding: 0 15px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	box-sizing: border-box;
+}
+
+.interest-topic-chip-macro {
+	background: #fdeee0;
+	color: #c2660a;
+}
+
+.interest-topic-chip-tech {
+	background: #efeaf9;
+	color: #6d3fd6;
+	font-weight: 700;
+}
+
+.interest-topic-chip-ev {
+	background: #e9f9ee;
+	color: #16a34a;
+}
+
+.interest-topic-chip-chip {
+	background: #e7edff;
+	color: #1e3fe0;
+}
+
+.interest-topic-chip-energy {
+	background: #fbe8f3;
+	color: #c23f8f;
+}
+
+.interest-topic-chip-add {
+	border: 1px dashed #cbd5e1;
+	background: transparent;
+	color: #94a3b8;
+	cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+	.interest-topic-card {
+		padding: 18px;
+	}
+
+	.interest-topic-title {
+		font-size: 19px;
+	}
+}
+
+@media (max-width: 768px) {
+	.interest-topic-card {
+		padding: 16px;
+	}
+
+	.interest-topic-head {
+		margin-bottom: 12px;
+	}
+
+	.interest-topic-title {
+		font-size: 18px;
+	}
+
+	.interest-topic-chip {
+		height: 32px;
+		padding: 0 13px;
+	}
+}

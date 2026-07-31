@@ -1,0 +1,83 @@
+.header {
+    width: 100%;
+    height: 76px; 
+    background: #0A1530;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px 0px 0px 20px;
+    gap: 10px;
+    width: 260px;
+    height: 60px;
+}
+
+.logo-text {
+    color: #FFF;
+    font-family: Pretendard;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: -0.2px;
+}
+
+.searchbar {
+    width: 422px;
+    height: 40px;
+    border-radius: 10px;
+    background: #1A2447;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-sizing: border-box;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.searchbar-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.searchbar-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #8B93B8;
+    font-family: Pretendard;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.searchbar-input::placeholder {
+    color: #8B93B8;
+}
+
+.header-profile {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0px 20px 0px 0px;
+    gap: 10px;
+}
+
+.header-profile-name {
+    color: #FFF;
+    font-family: Pretendard;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+}

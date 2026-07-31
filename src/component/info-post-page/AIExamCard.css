@@ -1,0 +1,146 @@
+.ai-exam-card {
+	width: 100%;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	background: #ffffff;
+	padding: 20px;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+.ai-exam-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ai-exam-card__title-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.ai-exam-card__title-icon {
+	width: 15px;
+	height: 15px;
+	flex: 0 0 auto;
+	display: block;
+}
+
+.ai-exam-card__title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+	color: #0f172a;
+	word-break: keep-all;
+}
+
+.ai-exam-card__criteria {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: 0;
+	color: #1e3fe0;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.ai-exam-card__price-label {
+	margin: 18px 0 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0;
+	color: #94a3b8;
+}
+
+.ai-exam-card__price-range {
+	margin: 10px 0 0;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0;
+	color: #1e3fe0;
+}
+
+.ai-exam-card__list {
+	margin: 17px 0 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid #f1f4f9;
+}
+
+.ai-exam-card__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 0 9px;
+	border-top: 1px solid #f1f4f9;
+}
+
+.ai-exam-card__item:first-child {
+	border-top: 0;
+}
+
+.ai-exam-card__dot {
+	width: 8px;
+	height: 8px;
+	margin-top: 4px;
+	border-radius: 50%;
+	flex: 0 0 auto;
+}
+
+.ai-exam-card__dot--positive {
+	background: #16a34a;
+}
+
+.ai-exam-card__dot--warning {
+	background: #d97706;
+}
+
+.ai-exam-card__dot--danger {
+	background: #dc2626;
+}
+
+.ai-exam-card__item-content {
+	min-width: 0;
+	flex: 1;
+}
+
+.ai-exam-card__item-title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: 0;
+	color: #0f172a;
+	word-break: keep-all;
+}
+
+.ai-exam-card__item-description {
+	margin: 4px 0 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.5;
+	letter-spacing: 0;
+	color: #94a3b8;
+	word-break: keep-all;
+}
+
+@media (max-width: 768px) {
+	.ai-exam-card {
+		padding: 16px;
+	}
+
+	.ai-exam-card__price-range {
+		font-size: 22px;
+	}
+}

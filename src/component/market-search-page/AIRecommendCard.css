@@ -1,0 +1,171 @@
+.ai-recommend-card {
+	width: 100%;
+	max-width: 286px;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	background: #ffffff;
+	padding: 20px 19px 15px;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	color: #0f172a;
+}
+
+.ai-recommend-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.ai-recommend-card__title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.ai-recommend-card__title-icon {
+	width: 15px;
+	height: 15px;
+	display: block;
+	flex: 0 0 auto;
+}
+
+.ai-recommend-card__title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.ai-recommend-card__view-all {
+	border: 0;
+	background: transparent;
+	padding: 0;
+	margin: 0;
+	color: #1e3fe0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	white-space: nowrap;
+	font-family: inherit;
+	flex: 0 0 auto;
+}
+
+.ai-recommend-card__list {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+	border-top: 0;
+}
+
+.ai-recommend-card__item-wrap {
+	margin: 0;
+	border-bottom: 1px solid #f1f4f9;
+}
+
+.ai-recommend-card__item {
+	width: 100%;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 0;
+	border: 0;
+	background: transparent;
+	text-align: left;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.ai-recommend-card__thumbnail {
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	flex: 0 0 auto;
+	display: block;
+}
+
+.ai-recommend-card__item-main {
+	min-width: 0;
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding-top: 1px;
+}
+
+.ai-recommend-card__item-title {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: #0f172a;
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ai-recommend-card__item-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.ai-recommend-card__category {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 16px;
+	padding: 0 8px;
+	border-radius: 999px;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1;
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+
+.ai-recommend-card__price {
+	color: #1e3fe0;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+
+.ai-recommend-card__manage {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	padding: 11px 0 0;
+	margin: 0;
+	color: #1e3fe0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	text-align: center;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+.ai-recommend-card__item:focus-visible,
+.ai-recommend-card__view-all:focus-visible,
+.ai-recommend-card__manage:focus-visible {
+	outline: 2px solid rgba(30, 63, 224, 0.25);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+	.ai-recommend-card {
+		max-width: none;
+	}
+}

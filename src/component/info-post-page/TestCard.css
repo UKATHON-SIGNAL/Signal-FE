@@ -1,0 +1,139 @@
+.test-card {
+	width: 100%;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	background: #ffffff;
+	padding: 20px;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+.test-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.test-card__title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+	color: #0f172a;
+}
+
+.test-card__retry {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #1e3fe0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+.test-card__retry-icon {
+	width: 12px;
+	height: 12px;
+	flex: 0 0 auto;
+	display: block;
+}
+
+.test-card__list {
+	margin: 21px 0 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 17px;
+}
+
+.test-card__item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 15px;
+}
+
+.test-card__item-label {
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.15;
+	letter-spacing: 0;
+	color: #0f172a;
+	word-break: keep-all;
+}
+
+.test-card__item-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+	white-space: nowrap;
+}
+
+.test-card__item-status--pass {
+	color: #0f8f60;
+}
+
+.test-card__item-status--fail {
+	color: #dc2626;
+}
+
+.test-card__status-icon {
+	width: 13px;
+	height: 13px;
+	flex: 0 0 auto;
+	display: block;
+}
+
+.test-card__alert {
+	margin-top: 21px;
+	padding: 12px;
+	border: 1px solid #f8d0d0;
+	border-radius: 8px;
+	background: #fdecec;
+}
+
+.test-card__alert-text {
+	margin: 0;
+	color: #b3261e;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.6;
+	letter-spacing: 0;
+}
+
+.test-card__alert-link {
+	margin-top: 6px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #b3261e;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+@media (max-width: 768px) {
+	.test-card {
+		padding: 16px;
+	}
+
+	.test-card__list {
+		gap: 14px;
+	}
+}

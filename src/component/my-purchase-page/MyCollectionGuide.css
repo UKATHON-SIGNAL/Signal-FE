@@ -1,0 +1,240 @@
+.my-collection-guide {
+	width: 100%;
+	max-width: 300px;
+	min-height: 306px;
+	padding: 20px;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	background: #ffffff;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	color: #0f172a;
+}
+
+.my-collection-guide__title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 16px;
+	letter-spacing: -0.01em;
+}
+
+.my-collection-guide__list {
+	list-style: none;
+	margin: 23px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 19px;
+}
+
+.my-collection-guide__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	min-height: 53px;
+}
+
+.my-collection-guide__icon {
+	position: relative;
+	width: 16px;
+	height: 16px;
+	flex: 0 0 16px;
+	margin-top: 1px;
+	overflow: hidden;
+	color: #1e3fe0;
+}
+
+.my-collection-guide__icon-part {
+	position: absolute;
+	display: block;
+	overflow: visible;
+}
+
+.my-collection-guide__icon-part-image {
+	position: absolute;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+}
+
+.my-collection-guide__icon-part--result-1 {
+	left: 33.33%;
+	right: 33.33%;
+	top: 8.33%;
+	bottom: 75%;
+}
+
+.my-collection-guide__icon-part--result-1 .my-collection-guide__icon-part-image {
+	inset: -25% -12.5%;
+	width: 125%;
+	height: 150%;
+}
+
+.my-collection-guide__icon-part--result-2 {
+	left: 16.67%;
+	right: 16.67%;
+	top: 16.67%;
+	bottom: 8.33%;
+}
+
+.my-collection-guide__icon-part--result-2 .my-collection-guide__icon-part-image {
+	inset: -5.56% -6.25%;
+	width: 112.5%;
+	height: 111.12%;
+}
+
+.my-collection-guide__icon-part--result-3 {
+	left: 37.5%;
+	right: 37.5%;
+	top: 50%;
+	bottom: 33.33%;
+}
+
+.my-collection-guide__icon-part--result-3 .my-collection-guide__icon-part-image {
+	inset: -25% -16.67%;
+	width: 133.34%;
+	height: 150%;
+}
+
+.my-collection-guide__icon-part--reward-1 {
+	left: 12.5%;
+	right: 12.5%;
+	top: 33.33%;
+	bottom: 50%;
+}
+
+.my-collection-guide__icon-part--reward-1 .my-collection-guide__icon-part-image {
+	inset: -25% -5.56%;
+	width: 111.12%;
+	height: 150%;
+}
+
+.my-collection-guide__icon-part--reward-2 {
+	left: 47.92%;
+	width: 1.35px;
+	top: 33.33%;
+	bottom: 12.5%;
+}
+
+.my-collection-guide__icon-part--reward-2 .my-collection-guide__icon-part-image {
+	inset: -7.69% -0.67px;
+	width: calc(100% + 1.34px);
+	height: 115.38%;
+}
+
+.my-collection-guide__icon-part--reward-3 {
+	left: 20.83%;
+	right: 20.83%;
+	top: 50%;
+	bottom: 16.67%;
+}
+
+.my-collection-guide__icon-part--reward-3 .my-collection-guide__icon-part-image {
+	inset: -12.5% -7.14%;
+	width: 114.28%;
+	height: 125%;
+}
+
+.my-collection-guide__icon-part--reward-4 {
+	left: 20.83%;
+	right: 50%;
+	top: 12.5%;
+	bottom: 66.67%;
+}
+
+.my-collection-guide__icon-part--reward-4 .my-collection-guide__icon-part-image {
+	inset: -20% -14.29%;
+	width: 128.58%;
+	height: 140%;
+}
+
+.my-collection-guide__icon-part--reward-5 {
+	left: 50%;
+	right: 20.83%;
+	top: 12.5%;
+	bottom: 66.67%;
+}
+
+.my-collection-guide__icon-part--reward-5 .my-collection-guide__icon-part-image {
+	inset: -20% -14.29%;
+	width: 128.58%;
+	height: 140%;
+}
+
+.my-collection-guide__icon-part--responsibility-1 {
+	left: 8.33%;
+	right: 8.33%;
+	top: 8.33%;
+	bottom: 8.33%;
+}
+
+.my-collection-guide__icon-part--responsibility-1 .my-collection-guide__icon-part-image {
+	inset: -5%;
+	width: 110%;
+	height: 110%;
+}
+
+.my-collection-guide__icon-part--responsibility-2 {
+	left: 47.92%;
+	width: 1.35px;
+	top: 50%;
+	bottom: 33.33%;
+}
+
+.my-collection-guide__icon-part--responsibility-2 .my-collection-guide__icon-part-image {
+	inset: -25% -0.67px;
+	width: calc(100% + 1.34px);
+	height: 150%;
+}
+
+.my-collection-guide__icon-part--responsibility-3 {
+	left: 47.92%;
+	width: 1px;
+	top: 33.33%;
+	height: 1px;
+}
+
+.my-collection-guide__icon-part--responsibility-3 .my-collection-guide__icon-part-image {
+	inset: -0.67px;
+	width: calc(100% + 1.34px);
+	height: calc(100% + 1.34px);
+}
+
+.my-collection-guide__text-wrap {
+	min-width: 0;
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.my-collection-guide__item-title {
+	display: block;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 15px;
+	letter-spacing: -0.01em;
+	color: #0f172a;
+}
+
+.my-collection-guide__description {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 18px;
+	letter-spacing: -0.01em;
+	color: #94a3b8;
+}
+
+.my-collection-guide__description-line {
+	display: block;
+}
+
+@media (max-width: 768px) {
+	.my-collection-guide {
+		max-width: none;
+	}
+}

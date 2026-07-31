@@ -1,0 +1,143 @@
+.info-post-screen {
+	min-height: 100vh;
+	background: #f0f1f5;
+	color: #0f172a;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+}
+
+.info-post-body {
+	display: flex;
+	align-items: stretch;
+	min-height: calc(100vh - 76px);
+}
+
+.info-post-content {
+	flex: 1;
+	padding: 28px 32px 40px;
+	box-sizing: border-box;
+}
+
+.info-post-intro {
+	margin-bottom: 18px;
+}
+
+.info-post-title {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.info-post-description {
+	margin: 10px 0 0;
+	font-size: 14px;
+	color: #64748b;
+	line-height: 1.4;
+}
+
+.info-post-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 316px;
+	gap: 20px;
+	margin-top: 20px;
+	align-items: start;
+}
+
+.info-post-main-panel,
+.info-post-side-panel {
+	min-width: 0;
+}
+
+.info-post-side-panel {
+	display: grid;
+	gap: 12px;
+}
+
+.info-post-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 24px;
+}
+
+.info-post-action-btn {
+	height: 44px;
+	border-radius: 8px;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 0 16px;
+	cursor: pointer;
+	box-sizing: border-box;
+	white-space: nowrap;
+}
+
+.info-post-action-btn img {
+	width: 15px;
+	height: 15px;
+	display: block;
+	flex-shrink: 0;
+}
+
+.info-post-action-btn-ai {
+	width: 147px;
+	background: #ffffff;
+	border: 1px solid #1e3fe0;
+	color: #1e3fe0;
+}
+
+.info-post-action-btn-post {
+	width: 135px;
+	background: #1e3fe0;
+	border: 1px solid #1e3fe0;
+	color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+	.info-post-body {
+		flex-direction: column;
+	}
+
+	.info-post-content {
+		padding: 20px;
+	}
+
+	.info-post-layout {
+		grid-template-columns: 1fr;
+		gap: 14px;
+	}
+
+	.info-post-actions {
+		margin-top: 20px;
+	}
+}
+
+@media (max-width: 768px) {
+	.info-post-content {
+		padding: 16px;
+	}
+
+	.info-post-title {
+		font-size: 22px;
+	}
+
+	.info-post-layout {
+		margin-top: 16px;
+	}
+
+	.info-post-actions {
+		gap: 8px;
+	}
+
+	.info-post-action-btn-ai,
+	.info-post-action-btn-post {
+		width: auto;
+		flex: 1;
+		min-width: 0;
+	}
+}

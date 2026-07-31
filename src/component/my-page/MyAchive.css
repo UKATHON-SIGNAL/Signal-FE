@@ -1,0 +1,97 @@
+.my-achive {
+	width: 100%;
+	border: 1px solid #e8eaf0;
+	border-radius: 14px;
+	background: #ffffff;
+	padding: 24px;
+	box-sizing: border-box;
+}
+
+.my-achive__header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 22px;
+}
+
+.my-achive__icon {
+	width: 17px;
+	height: 17px;
+	flex-shrink: 0;
+	display: block;
+}
+
+.my-achive__title {
+	margin: 0;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.2;
+	color: #0f172a;
+}
+
+.my-achive__grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.my-achive__card {
+	min-height: 86px;
+	padding: 14px 16px;
+	border: 1px solid #f1f4f9;
+	border-radius: 10px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.my-achive__value {
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	font-size: 35px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	color: #1e293b;
+}
+
+.my-achive__label {
+	margin: 8px 0 0;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.2;
+	color: #94a3b8;
+}
+
+@media (max-width: 1200px) {
+	.my-achive__value {
+		font-size: 30px;
+	}
+}
+
+@media (max-width: 900px) {
+	.my-achive {
+		padding: 20px;
+	}
+
+	.my-achive__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 560px) {
+	.my-achive {
+		padding: 16px;
+	}
+
+	.my-achive__grid {
+		grid-template-columns: 1fr;
+		gap: 10px;
+	}
+
+	.my-achive__value {
+		font-size: 28px;
+	}
+}

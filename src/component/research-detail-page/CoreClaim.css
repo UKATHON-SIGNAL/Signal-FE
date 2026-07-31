@@ -1,0 +1,62 @@
+.core-claim {
+	width: 100%;
+	border-radius: 14px;
+	background: #0a1530;
+	padding: 25px 28px 24px;
+	box-sizing: border-box;
+	font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+	word-break: break-word;
+	color: #ffffff;
+}
+
+.core-claim__label {
+	margin: 0;
+	padding-left: 23px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 15px;
+	letter-spacing: -0.01em;
+	color: #9aa5cc;
+}
+
+.core-claim__text {
+	margin: 12px 0 0;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 27.2px;
+	letter-spacing: -0.01em;
+	color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+	.core-claim {
+		padding: 22px 24px;
+	}
+
+	.core-claim__label {
+		padding-left: 18px;
+	}
+
+	.core-claim__text {
+		font-size: 16px;
+		line-height: 1.6;
+	}
+}
+
+@media (max-width: 768px) {
+	.core-claim {
+		padding: 18px 18px 20px;
+	}
+
+	.core-claim__label {
+		padding-left: 0;
+		font-size: 12px;
+		line-height: 1.2;
+	}
+
+	.core-claim__text {
+		margin-top: 14px;
+		font-size: 15px;
+		line-height: 1.55;
+	}
+}

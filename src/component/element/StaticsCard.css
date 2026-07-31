@@ -1,0 +1,134 @@
+.statics-card {
+	--statics-icon-bg: #2f66da;
+	width: 100%;
+	min-height: 109px;
+	border: 1px solid #e8edf5;
+	border-radius: 14px;
+	background: #ffffff;
+	box-shadow: 0 1px 1px rgba(10, 20, 40, 0.04);
+	padding: 16px 20px;
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr) 16px;
+	align-items: center;
+	column-gap: 14px;
+	text-align: left;
+	cursor: pointer;
+	transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.statics-card:hover {
+	transform: translateY(-2px);
+	border-color: #d8e1ef;
+	box-shadow: 0 10px 24px rgba(20, 33, 61, 0.1);
+}
+
+.statics-card:focus-visible {
+	outline: 2px solid #2f66da;
+	outline-offset: 2px;
+}
+
+.statics-card__icon-wrap {
+	width: 44px;
+	height: 44px;
+	border-radius: 999px;
+	background: var(--statics-icon-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.statics-card__icon {
+	width: 19px;
+	height: 19px;
+}
+
+.statics-card__content {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.statics-card__title {
+	margin: 0;
+	color: #64748b;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.2;
+}
+
+.statics-card__count-row {
+	margin: 0;
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+}
+
+.statics-card__count {
+	color: #0f172a;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.01em;
+}
+
+.statics-card__unit {
+	color: #0f172a;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.statics-card__description {
+	margin: 0;
+	color: #94a3b8;
+	font-size: 11px;
+	font-weight: 400;
+	line-height: 1.2;
+}
+
+.statics-card__arrow {
+	color: #c3cedd;
+	font-size: 20px;
+	line-height: 1;
+	justify-self: end;
+}
+
+@media (max-width: 768px) {
+	.statics-card {
+		min-height: 92px;
+		padding: 16px;
+		grid-template-columns: 44px minmax(0, 1fr) 14px;
+		column-gap: 12px;
+	}
+
+	.statics-card__icon-wrap {
+		width: 40px;
+		height: 40px;
+	}
+
+	.statics-card__icon {
+		width: 20px;
+		height: 20px;
+	}
+
+	.statics-card__title {
+		font-size: 14px;
+	}
+
+	.statics-card__count {
+		font-size: 32px;
+	}
+
+	.statics-card__unit {
+		font-size: 22px;
+	}
+
+	.statics-card__description {
+		font-size: 13px;
+	}
+
+	.statics-card__arrow {
+		font-size: 20px;
+	}
+}
