@@ -6,6 +6,7 @@ import iconLinkAdd from '../../assets/icon/new-post/iconLinkAdd.svg';
 import iconUpload from '../../assets/icon/new-post/iconUpload.svg';
 import iconFilePick from '../../assets/icon/new-post/iconFilePick.svg';
 import { createCardDraft } from '../../api/infoPostApi';
+import { getCategories } from '../../api/categoriesApi';
 import { getApiErrorMessage } from '../../api/httpClient';
 
 const sourceLinks = [
@@ -18,17 +19,6 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_EXTENSIONS = new Set(['pdf', 'png', 'jpg', 'jpeg', 'xlsx']);
 const DEFAULT_AUTHOR_ID = 1;
 
-const CATEGORY_OPTIONS = {
-	macro: [
-		{ value: 'monetary', label: '통화정책', id: 2 },
-		{ value: 'fiscal', label: '재정정책', id: 3 },
-	],
-	micro: [
-		{ value: 'industry', label: '산업 동향', id: 4 },
-		{ value: 'company', label: '기업 실적', id: 5 },
-	],
-};
-
 function StepBadge({ step }) {
 	return <span className="post-step-badge">{step}</span>;
 }
@@ -36,7 +26,10 @@ function StepBadge({ step }) {
 function Post({ onDraftChange }) {
 	const [draftCardId, setDraftCardId] = useState(null);
 	const [coreClaim, setCoreClaim] = useState('');
-	const [category, setCategory] = useState('macro');
+	const [category, setCategory] = useState('');
+	const [categoryOptions, setCategoryOptions] = useState([]);
+	const [isCategoryLoading, setIsCategoryLoading] = useState(false);
+	const [categoryLoadError, setCategoryLoadError] = useState('');
 	const [date, setDate] = useState('');
 	const [decisionCondition, setDecisionCondition] = useState('');
 	const [counterEvidence, setCounterEvidence] = useState('');
@@ -50,16 +43,68 @@ function Post({ onDraftChange }) {
 	const [isDragActive, setIsDragActive] = useState(false);
 	const fileInputRef = useRef(null);
 
-	const activeSubCategories = CATEGORY_OPTIONS[category] || CATEGORY_OPTIONS.macro;
-	const categoryId = activeSubCategories[0]?.id;
+	const selectedCategory = categoryOptions.find((item) => item.slug === category) ?? null;
+	const categoryId = selectedCategory?.id ?? null;
+
+	useEffect(() => {
+		let isMounted = true;
+
+		const fetchCategories = async () => {
+			setIsCategoryLoading(true);
+			setCategoryLoadError('');
+
+			try {
+				const response = await getCategories();
+				const normalizedCategories = Array.isArray(response)
+					? response.filter(
+						(item) =>
+							typeof item?.id === 'number' &&
+							typeof item?.slug === 'string' &&
+							typeof item?.categoryName === 'string'
+					)
+					: [];
+
+				if (!isMounted) {
+					return;
+				}
+
+				setCategoryOptions(normalizedCategories);
+				setCategory((prev) => {
+					if (prev && normalizedCategories.some((item) => item.slug === prev)) {
+						return prev;
+					}
+
+					return normalizedCategories[0]?.slug ?? '';
+				});
+			} catch (error) {
+				if (!isMounted) {
+					return;
+				}
+
+				setCategoryOptions([]);
+				setCategory('');
+				setCategoryLoadError(getApiErrorMessage(error));
+			} finally {
+				if (isMounted) {
+					setIsCategoryLoading(false);
+				}
+			}
+		};
+
+		fetchCategories();
+
+		return () => {
+			isMounted = false;
+		};
+	}, []);
 
 	useEffect(() => {
 		onDraftChange?.({
 			cardId: draftCardId,
 			coreClaim,
-			category,
+				category: selectedCategory?.slug ?? category,
 			categoryId,
-			categoryGroup: category,
+				categoryGroup: selectedCategory?.slug ?? category,
 			subCategory: '',
 			topicId: null,
 			date,
@@ -73,6 +118,7 @@ function Post({ onDraftChange }) {
 		onDraftChange,
 		coreClaim,
 		category,
+		selectedCategory,
 		categoryId,
 		date,
 		decisionCondition,
@@ -339,11 +385,25 @@ function Post({ onDraftChange }) {
 					<h3 className="post-row-title">카테고리</h3>
 				</div>
 				<div className="post-category-grid">
-					<select className="post-select" aria-label="대분류 선택" value={category} onChange={(e) => setCategory(e.target.value)}>
-						<option value="macro">거시·경제</option>
-						<option value="micro">미시·산업</option>
+					<select
+						className="post-select"
+						aria-label="대분류 선택"
+						value={category}
+						onChange={(e) => setCategory(e.target.value)}
+						disabled={isCategoryLoading || categoryOptions.length === 0}
+					>
+						{isCategoryLoading && <option value="">카테고리 불러오는 중...</option>}
+						{!isCategoryLoading && categoryOptions.length === 0 && (
+							<option value="">카테고리를 불러오지 못했습니다.</option>
+						)}
+						{categoryOptions.map((item) => (
+							<option key={item.id} value={item.slug}>
+								{item.categoryName}
+							</option>
+						))}
 					</select>
 				</div>
+				{categoryLoadError && <p className="post-row-hint">카테고리 조회 실패: {categoryLoadError}</p>}
 			</div>
 
 			<div className="post-row post-row-date">
