@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import './InterestTopic.css';
 import { addUserInterest, deleteUserInterest, getUserInterests } from '../../api/interestsApi';
+import { getCategories } from '../../api/categoriesApi';
 import { getApiErrorMessage } from '../../api/httpClient';
 
 const CATEGORY_TONE_BY_KEYWORD = [
@@ -11,13 +12,6 @@ const CATEGORY_TONE_BY_KEYWORD = [
 	{ keyword: '전기차', tone: 'ev' },
 	{ keyword: '반도체', tone: 'chip' },
 	{ keyword: '에너지', tone: 'energy' },
-];
-
-const CATEGORY_ID_OPTIONS = [
-	{ id: 2, label: '통화정책' },
-	{ id: 3, label: '재정정책' },
-	{ id: 4, label: '산업 동향' },
-	{ id: 5, label: '기업 실적' },
 ];
 
 function getInterestId(item) {
@@ -74,8 +68,75 @@ function extractCollectionPayload(payload, candidates = []) {
 	return [];
 }
 
+function findArrayByKeys(payload, keys = []) {
+	if (!payload || typeof payload !== 'object') {
+		return [];
+	}
+
+	const containers = [payload];
+
+	if (payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data)) {
+		containers.push(payload.data);
+	}
+
+	if (payload.content && typeof payload.content === 'object' && !Array.isArray(payload.content)) {
+		containers.push(payload.content);
+	}
+
+	for (const container of containers) {
+		for (const key of keys) {
+			if (Array.isArray(container?.[key])) {
+				return container[key];
+			}
+		}
+	}
+
+	return [];
+}
+
+function toCategoryOption(item) {
+	const id = Number(item?.categoryId ?? item?.id ?? item?.topicId);
+	const label = item?.categoryName || item?.name || item?.topicName || item?.title || '';
+
+	if (!Number.isInteger(id) || id <= 0 || !label) {
+		return null;
+	}
+
+	return {
+		id,
+		label,
+	};
+}
+
+function extractInterestItems(payload) {
+	if (Array.isArray(payload)) {
+		return payload;
+	}
+
+	const interests = findArrayByKeys(payload, ['interests', 'userInterests', 'items']);
+
+	if (interests.length) {
+		return interests;
+	}
+
+	return extractCollectionPayload(payload, ['items', 'data']);
+}
+
+function extractCategoryOptions(payload) {
+	const explicitOptions = findArrayByKeys(payload, ['allCategories', 'availableCategories', 'categoryOptions', 'categories']);
+	const fromExplicitOptions = explicitOptions.map(toCategoryOption).filter(Boolean);
+
+	if (fromExplicitOptions.length) {
+		return fromExplicitOptions;
+	}
+
+	const inferredFromInterests = extractInterestItems(payload).map(toCategoryOption).filter(Boolean);
+	return inferredFromInterests;
+}
+
 function InterestTopic({ userId = 1 }) {
 	const [topics, setTopics] = useState([]);
+	const [categoryOptions, setCategoryOptions] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState('');
 	const [newCategoryId, setNewCategoryId] = useState('');
@@ -92,14 +153,36 @@ function InterestTopic({ userId = 1 }) {
 			setErrorMessage('');
 
 			try {
-				const interestsResult = await getUserInterests(userId, { signal: controller.signal });
-				setTopics(extractCollectionPayload(interestsResult, ['interests', 'categories', 'topics']));
+				const [interestsResult, categoriesResult] = await Promise.allSettled([
+					getUserInterests(userId, { signal: controller.signal }),
+					getCategories({ signal: controller.signal }),
+				]);
+
+				if (interestsResult.status === 'fulfilled') {
+					setTopics(extractInterestItems(interestsResult.value));
+				} else {
+					setTopics([]);
+				}
+
+				if (categoriesResult.status === 'fulfilled') {
+					const categoriesPayload = extractCollectionPayload(categoriesResult.value, ['categories', 'items', 'data']);
+					setCategoryOptions(categoriesPayload.map(toCategoryOption).filter(Boolean));
+				} else if (interestsResult.status === 'fulfilled') {
+					setCategoryOptions(extractCategoryOptions(interestsResult.value));
+				} else {
+					setCategoryOptions([]);
+				}
+
+				if (interestsResult.status === 'rejected' && categoriesResult.status === 'rejected') {
+					setErrorMessage(getApiErrorMessage(interestsResult.reason));
+				}
 			} catch (error) {
 				if (controller.signal.aborted) {
 					return;
 				}
 
 				setTopics([]);
+				setCategoryOptions([]);
 				setErrorMessage(getApiErrorMessage(error));
 			} finally {
 				setIsLoading(false);
@@ -169,7 +252,7 @@ function InterestTopic({ userId = 1 }) {
 	);
 
 	const selectableCategoryOptions = useMemo(() => {
-		const optionById = new Map(CATEGORY_ID_OPTIONS.map((option) => [option.id, option]));
+		const optionById = new Map(categoryOptions.map((option) => [option.id, option]));
 
 		savedTopics.forEach((topic) => {
 			const id = Number(topic.topicId);
@@ -185,7 +268,7 @@ function InterestTopic({ userId = 1 }) {
 		});
 
 		return Array.from(optionById.values()).sort((a, b) => a.id - b.id);
-	}, [savedTopics]);
+	}, [categoryOptions, savedTopics]);
 
 	useEffect(() => {
 		if (!selectableCategoryOptions.length) {
@@ -223,6 +306,17 @@ function InterestTopic({ userId = 1 }) {
 		try {
 			const createdTopic = await addUserInterest(userId, parsedNewCategoryId);
 			const fallbackTopic = normalizedTopics.find((topic) => Number(topic.topicId) === parsedNewCategoryId);
+			const createdCategoryOption = toCategoryOption(createdTopic);
+
+			if (createdCategoryOption) {
+				setCategoryOptions((previousOptions) => {
+					if (previousOptions.some((option) => option.id === createdCategoryOption.id)) {
+						return previousOptions;
+					}
+
+					return [...previousOptions, createdCategoryOption].sort((a, b) => a.id - b.id);
+				});
+			}
 
 			setTopics((previousTopics) => {
 				const hasSameTopic = previousTopics.some((topic) => Number(getInterestId(topic)) === parsedNewCategoryId);
