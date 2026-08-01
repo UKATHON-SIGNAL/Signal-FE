@@ -1,8 +1,12 @@
 import './InfoCard.css';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import BookmarkIcon from '../../assets/icon/info-card/BookmarkIcon.svg';
 import IdentificationIcon from '../../assets/icon/info-card/IdentificationIcon.svg';
 import PersonIcon from '../../assets/icon/info-card/PersonIcon.svg';
+import { createBookmark, deleteBookmark } from '../../api/bookmarksApi';
+import { ApiError } from '../../api/httpClient';
+import { addSavedCard, isCardSaved, removeSavedCard } from '../../api/savedCardsStorage';
 
 const AI_VERIFICATION_STATUS_LABELS = {
 	PENDING: '검증 대기',
@@ -162,21 +166,23 @@ function mapCardToInfoCardProps(card) {
 	const publishedBase = card.publishedAt || card.createdAt;
 
 	return {
-		categoryLabel: card.categoryName,
+		categoryLabel: card.categoryName || card.categoryLabel,
 		title: card.title,
-		description: card.summary,
-		providerLabel: card.authorNickname,
-		statusLabel: AI_VERIFICATION_STATUS_LABELS[card.aiVerificationStatus] || card.aiVerificationStatus,
+		description: card.summary || card.description,
+		providerLabel: card.authorNickname || card.providerLabel,
+		statusLabel:
+			AI_VERIFICATION_STATUS_LABELS[card.aiVerificationStatus] ||
+			card.aiVerificationStatus ||
+			card.statusLabel,
 		periodLabel: card.resultDueAt ? `결과 기한 ${formatDateToDots(card.resultDueAt)}` : undefined,
 		sourceLabel:
 			typeof card.sourceCount === 'number' ? `참고 소스 ${card.sourceCount}개` : undefined,
 		estimatedValue,
 		dateValue: formatDateToDots(card.purchasedAt || card.createdAt),
-		priceValue: formatCurrency(card.salePrice),
+		priceValue: formatCurrency(card.salePrice) || card.priceValue,
 		timeLabel: formatRelativeDateLabel(publishedBase),
 		purchaseCountLabel:
 			typeof card.purchaseCount === 'number' ? `${card.purchaseCount}명 구매` : undefined,
-		showBookmark: typeof card.bookmarked === 'boolean' ? card.bookmarked : undefined,
 		actionLabel: card.hasFullAccess ? '전체 리서치 열람' : undefined,
 	};
 }
@@ -208,6 +214,7 @@ function InfoCard({
 	className = '',
 	onClick,
 	onActionClick,
+	onBookmarkToggle,
 	actionDisabled = false,
 }) {
 	const navigate = useNavigate();
@@ -236,13 +243,47 @@ function InfoCard({
 		purchaseCountLabel ?? cardProps.purchaseCountLabel ?? preset.purchaseCountLabel;
 	const resolvedActionLabel = actionLabel ?? cardProps.actionLabel ?? preset.actionLabel;
 	const shouldShowDescription = showDescription ?? preset.showDescription;
-	const shouldShowBookmark = showBookmark ?? cardProps.showBookmark ?? preset.showBookmark;
+	const shouldShowBookmark = showBookmark ?? preset.showBookmark;
 	const shouldShowPurchaseCount = showPurchaseCount ?? preset.showPurchaseCount;
 	const shouldShowAction = preset.showAction ?? true;
 	const isStatusPassed = (card?.aiVerificationStatus || '').toUpperCase() === 'PASSED';
 	const cardId = card?.id;
 	const viewerSearch = new URLSearchParams(location.search);
 	const viewerId = viewerSearch.get('viewerId');
+	const userIdFromQuery = viewerSearch.get('userId') || viewerSearch.get('viewerId');
+	const parsedUserId = Number(userIdFromQuery || card?.userId);
+	const bookmarkUserId = Number.isInteger(parsedUserId) && parsedUserId > 0 ? parsedUserId : null;
+	const parsedCardId = Number(cardId);
+	const bookmarkCardId = Number.isInteger(parsedCardId) && parsedCardId > 0 ? parsedCardId : null;
+	const bookmarkTarget = useMemo(
+		() => ({
+			...(card && typeof card === 'object' ? card : {}),
+			userId: bookmarkUserId,
+			title: resolvedTitle,
+			categoryName: resolvedCategoryLabel,
+			authorNickname: resolvedProviderLabel,
+			priceValue: resolvedPriceValue,
+			statusLabel: resolvedStatusLabel,
+		}),
+		[card, resolvedTitle, resolvedCategoryLabel, resolvedProviderLabel, resolvedPriceValue, resolvedStatusLabel]
+	);
+	const [isBookmarked, setIsBookmarked] = useState(() => {
+		if (typeof card?.bookmarked === 'boolean') {
+			return card.bookmarked;
+		}
+
+		return isCardSaved(bookmarkTarget);
+	});
+	const [isBookmarkPending, setIsBookmarkPending] = useState(false);
+
+	useEffect(() => {
+		if (typeof card?.bookmarked === 'boolean') {
+			setIsBookmarked(card.bookmarked);
+			return;
+		}
+
+		setIsBookmarked(isCardSaved(bookmarkTarget));
+	}, [card?.bookmarked, bookmarkTarget]);
 
 	const handleActionClick = (event) => {
 		event.stopPropagation();
@@ -260,14 +301,71 @@ function InfoCard({
 		navigate(`/research-detail-page/${cardId}${nextSearch}`);
 	};
 
+	const handleBookmarkClick = async (event) => {
+		event.stopPropagation();
+		if (isBookmarkPending) {
+			return;
+		}
+
+		const nextBookmarked = !isBookmarked;
+		setIsBookmarked(nextBookmarked);
+		setIsBookmarkPending(true);
+
+		if (nextBookmarked) {
+			addSavedCard(bookmarkTarget);
+
+			if (bookmarkUserId && bookmarkCardId) {
+				try {
+					await createBookmark({ userId: bookmarkUserId, cardId: bookmarkCardId });
+				} catch (error) {
+					const isDuplicateError = error instanceof ApiError && error.status === 409;
+
+					if (!isDuplicateError) {
+						removeSavedCard(bookmarkTarget);
+						setIsBookmarked(false);
+					}
+				} finally {
+					setIsBookmarkPending(false);
+				}
+			} else {
+				setIsBookmarkPending(false);
+			}
+		} else {
+			removeSavedCard(bookmarkTarget);
+
+			if (bookmarkUserId && bookmarkCardId) {
+				try {
+					await deleteBookmark({ userId: bookmarkUserId, cardId: bookmarkCardId });
+				} catch (_error) {
+					addSavedCard(bookmarkTarget);
+					setIsBookmarked(true);
+				} finally {
+					setIsBookmarkPending(false);
+				}
+			} else {
+				setIsBookmarkPending(false);
+			}
+		}
+
+		if (typeof onBookmarkToggle === 'function') {
+			onBookmarkToggle(nextBookmarked, card);
+		}
+	};
+
 	return (
 		<article className={`info-card info-card--${resolvedSize} ${className}`.trim()} onClick={onClick} data-size={resolvedSize}>
 			<div className="info-card__header">
 				<span className="info-card__category">{resolvedCategoryLabel}</span>
 				{shouldShowBookmark ? (
-					<span className="info-card__bookmark" aria-hidden="true">
+					<button
+						type="button"
+						className={`info-card__bookmark${isBookmarked ? ' info-card__bookmark--active' : ''}`}
+						onClick={handleBookmarkClick}
+						aria-label={isBookmarked ? '북마크 해제' : '북마크 저장'}
+						disabled={isBookmarkPending}
+					>
 						<img src={BookmarkIcon} alt="" />
-					</span>
+					</button>
 				) : null}
 			</div>
 

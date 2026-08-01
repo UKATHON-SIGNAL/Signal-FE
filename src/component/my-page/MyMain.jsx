@@ -10,34 +10,23 @@ import InterestTopic from './InterestTopic';
 import Help from './Help';
 import { getCards, CARD_SORT } from '../../api/cardsApi';
 import { getApiErrorMessage } from '../../api/httpClient';
+import { getSavedCards, subscribeSavedCards } from '../../api/savedCardsStorage';
 
 const MY_AUTHOR_ID = 1;
 
 function MyMain() {
+	const [savedCards, setSavedCards] = useState([]);
 	const [createdCards, setCreatedCards] = useState([]);
 	const [isCreatedCardsLoading, setIsCreatedCardsLoading] = useState(true);
 	const [createdCardsErrorMessage, setCreatedCardsErrorMessage] = useState('');
 
-	const savedCards = [
-		{
-			categoryLabel: '산업·기업',
-			title: 'HBM4 경쟁 구도와 수혜 기업 분석',
-			providerLabel: 'Insight Pro',
-			priceValue: '₩29,000',
-		},
-		{
-			categoryLabel: '거시·경제',
-			title: '원/달러 환율 전망과 수출 기업 영향 분석',
-			providerLabel: 'FX Research',
-			priceValue: '₩18,000',
-		},
-		{
-			categoryLabel: '테크·AI',
-			title: '조선업 슈퍼사이클, 지속 가능한가',
-			providerLabel: 'Tech Horizon',
-			priceValue: '₩23,000',
-		},
-	];
+	useEffect(() => {
+		setSavedCards(getSavedCards());
+
+		return subscribeSavedCards((nextSavedCards) => {
+			setSavedCards(Array.isArray(nextSavedCards) ? nextSavedCards : []);
+		});
+	}, []);
 
 	useEffect(() => {
 		const controller = new AbortController();
@@ -100,8 +89,13 @@ function MyMain() {
 							</button>
 						</div>
 						<div className="my-main-card-grid">
+							{!savedCards.length ? <p>저장한 카드가 없습니다.</p> : null}
 							{savedCards.map((card) => (
-								<InfoCard key={card.title} size="xs" {...card} />
+								<InfoCard
+									key={card.id ?? `${card.title}-${card.authorNickname}`}
+									size="xs"
+									card={card}
+								/>
 							))}
 						</div>
 					</section>
